@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — FrameWorks</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+    <link rel="stylesheet" href="{{url_for('static',filename='css/style.css')}}">
+</head>
+<body>
+    <section style="overflow-y: auto; justify-content: flex-start;">
+        {% set active_page = '' %}
+        {% include 'includes/navbar.html' %}
+
+        <div class="settings-container">
+            <div class="reg-box" style="margin: 40px auto; height: auto; flex-direction: column; gap: 0;">
+                <form method="POST" action="{{ url_for('settings') }}" onsubmit="return confirmRoleChange()" style="width:100%;">
+                    {{ form.hidden_tag() }}
+                    <h2 style="margin-bottom: 6px;">Account Settings</h2>
+                    <p style="text-align:center; color:var(--text-muted); font-size:0.84rem; margin-bottom:12px;">Update your profile details</p>
+
+                    {% for field, errors in form.errors.items() %}
+                    {% for error in errors %}
+                    <p style="color: var(--danger); text-align: center; font-size:0.85rem; margin-bottom:10px;">{{ error }}</p>
+                    {% endfor %}
+                    {% endfor %}
+
+                    <div class="input-box">
+                        <span class="icon"><ion-icon name="person-outline"></ion-icon></span>
+                        {{ form.username(class="input", value=current_user.username, required=True) }}
+                        <label>Username</label>
+                    </div>
+
+                    <div class="input-box">
+                        <span class="icon"><ion-icon name="briefcase-outline"></ion-icon></span>
+                        {{ form.role(id="roleSelect", class="input") }}
+                        <label style="top:-6px; font-size:0.72rem; color:var(--accent-light); letter-spacing:0.04em;">Role</label>
+                        <input type="hidden" id="initialRole" value="{{ current_user.role }}">
+                    </div>
+
+                    <div class="input-box">
+                        <span class="icon"><ion-icon name="location-outline"></ion-icon></span>
+                        {{ form.location(class="input", value=current_user.location or '') }}
+                        <label>Location (Optional)</label>
+                    </div>
+
+                    <div class="input-box">
+                        <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
+                        {{ form.password(class="input") }}
+                        <label>New Password (Optional)</label>
+                    </div>
+
+                    <button type="submit" style="margin-top:28px;">Save Changes</button>
+                </form>
+
+                <form method="POST" action="{{ url_for('delete_account') }}" style="margin-top:20px; width:100%;"
+                    onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');">
+                    <button type="submit" style="background:linear-gradient(135deg,#dc2626,#ef4444); box-shadow:0 4px 16px rgba(239,68,68,0.35);">
+                        Delete Account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function confirmRoleChange() {
+            var initialRole = document.getElementById('initialRole').value;
+            var selectedRole = document.getElementById('roleSelect').value;
+            if (initialRole !== selectedRole) {
+                return confirm("Changing your role will delete all your previous data and history. Continue?");
+            }
+            return true;
+        }
+    </script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

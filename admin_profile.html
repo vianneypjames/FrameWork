@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home — FrameWorks Admin</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+    <style>
+        /* ── Lightbox ──────────────────────────────────── */
+        #lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(4, 8, 15, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 9999;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+        #lightbox.open { display: flex; flex-direction: column; align-items: center; }
+        #lightbox-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        #lightbox-grid img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.10);
+            transition: transform 0.25s ease;
+        }
+        #lightbox-grid img:hover { transform: scale(1.03); }
+        #lightbox-close {
+            position: fixed;
+            top: 20px;
+            right: 28px;
+            background: rgba(255,255,255,0.10);
+            border: 1px solid rgba(255,255,255,0.14);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            z-index: 10000;
+        }
+        #lightbox-close:hover { background: rgba(239,68,68,0.3); }
+
+        /* ── Thumbnail strip ───────────────────────────── */
+        .thumb-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+        .thumb-item {
+            position: relative;
+            padding-top: 100%;
+            overflow: hidden;
+            border-radius: 8px;
+            background: rgba(9,24,48,0.8);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.08);
+            transition: border-color 0.2s, transform 0.2s;
+        }
+        .thumb-item:hover { border-color: var(--accent); transform: scale(1.04); }
+        .thumb-item img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .thumb-more {
+            position: absolute;
+            inset: 0;
+            background: rgba(4,8,15,0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        /* ── SVG Rating ring ───────────────────────────── */
+        .rating-ring { transform: rotate(-90deg); transform-origin: 50% 50%; }
+        @keyframes ringFill {
+            from { stroke-dashoffset: 314.16; }
+            to   { stroke-dashoffset: var(--ring-target); }
+        }
+        .rating-ring-progress {
+            animation: ringFill 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* ── Bar chart ─────────────────────────────────── */
+        .bar-wrap {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            height: 80px;
+        }
+        .bar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+        }
+        .bar {
+            width: 100%;
+            border-radius: 4px 4px 0 0;
+            transition: height 1s ease;
+            min-height: 4px;
+        }
+        .bar-label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        /* ── Stat card ─────────────────────────────────── */
+        .stat-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    {% set active_page = 'home' %}
+    {% include 'includes/navbar.html' %}
+
+    <!-- ─── Compute Jinja vars ─────────────────────── -->
+    {% set total_photos = current_user.portfolio_images | length %}
+    {% set rating_score = 0.0 %}
+    {% set rating_count = 0 %}
+
+    <div class="page-content" style="max-width: 1200px; margin: 0 auto; width: 100%;">
+
+        {% with messages = get_flashed_messages(category_filter=["success"]) %}
+        {% if messages %}{% for message in messages %}
+        <div class="flash flash-success">{{ message }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!--  ROW 1: Profile  +  Rating                    -->
+        <!-- ══════════════════════════════════════════════ -->
+        <div style="display:grid; grid-template-columns: 340px 1fr; gap:20px; margin-bottom:20px;">
+
+            <!-- Profile Card -->
+            <div class="card" style="padding:26px;">
+                <div style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px;">
+                    {% if current_user.profile_pic != 'default.jpg' %}
+                    <img src="{{ url_for('static', filename='uploads/portfolios/' + current_user.profile_pic) }}"
+                         alt="Profile" class="avatar" style="width:100px; height:100px;">
+                    {% else %}
+                    <div class="avatar-placeholder" style="width:100px; height:100px; font-size:1.8rem;">
+                        {{ current_user.username[0].upper() }}
+                    </div>
+                    {% endif %}
+
+                    <div>
+                        <h2 style="font-size:1.3rem; font-weight:700; margin-bottom:3px;">{{ current_user.username }}</h2>
+                        <p style="color:var(--accent-light); font-size:0.8rem; font-weight:500; margin-bottom:2px;">Event Manager</p>
+                        <p style="color:var(--text-muted); font-size:0.78rem;">{{ current_user.email }}</p>
+                        {% if current_user.location %}
+                        <p style="color:var(--text-dim); font-size:0.75rem; margin-top:2px;">{{ current_user.location }}</p>
+                        {% endif %}
+                    </div>
+
+                    <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.6; font-style:italic; text-align:center;">
+                        {{ current_user.experience or "No bio added yet." }}
+                    </p>
+
+                    <div style="display:flex; gap:8px; width:100%;">
+                        <form action="{{ url_for('admin_profile') }}" method="POST" enctype="multipart/form-data" id="picForm" style="flex:1;">
+                            <label class="btn btn-ghost btn-sm" style="cursor:pointer; display:block; text-align:center; width:100%;">
+                                Change Photo
+                                <input type="file" name="profile_pic" accept="image/*" style="display:none;"
+                                       onchange="document.getElementById('picForm').submit();">
+                            </label>
+                        </form>
+                        <button onclick="document.getElementById('bioEdit').style.display='block'; this.style.display='none';"
+                                class="btn btn-ghost btn-sm" style="flex:1;">Edit Bio</button>
+                    </div>
+
+                    <div id="bioEdit" style="display:none; width:100%; background:var(--glass); border:1px solid var(--glass-border); padding:14px; border-radius:var(--radius-sm);">
+                        <form action="{{ url_for('admin_profile') }}" method="POST">
+                            <textarea name="experience" rows="3" class="field-input" style="margin-bottom:10px; resize:vertical;"
+                                      placeholder="Add a short bio...">{{ current_user.experience or '' }}</textarea>
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" class="btn btn-primary btn-sm" style="flex:1;">Save</button>
+                                <button type="button" class="btn btn-ghost btn-sm" style="flex:1;"
+                                        onclick="document.getElementById('bioEdit').style.display='none';">Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rating Card -->
+            <div class="card" style="padding:28px;">
+                <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:20px;">Reputation & Ratings</p>
+
+                <div style="display:flex; align-items:center; gap:32px; margin-bottom:28px;">
+
+                    <!-- SVG Ring -->
+                    <div style="position:relative; flex-shrink:0;">
+                        {% set ring_pct = (rating_score / 5.0 * 100) | int %}
+                        {% set dashoffset = (314.16 * (1 - rating_score / 5.0)) | round(2) %}
+                        <svg width="130" height="130" viewBox="0 0 130 130">
+                            <!-- Track -->
+                            <circle cx="65" cy="65" r="50" fill="none"
+                                    stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+                            <!-- Progress -->
+                            <circle cx="65" cy="65" r="50" fill="none"
+                                    stroke="url(#ratingGrad)" stroke-width="9"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="314.16"
+                                    class="rating-ring rating-ring-progress"
+                                    style="--ring-target: {{ dashoffset }}; stroke-dashoffset: {{ dashoffset }};"/>
+                            <!-- Gradient def -->
+                            <defs>
+                                <linearGradient id="ratingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#60a5fa"/>
+                                    <stop offset="100%" stop-color="#3b82f6"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Center: big number -->
+                            <text x="65" y="60" text-anchor="middle" fill="#e2e8f0"
+                                  font-size="24" font-weight="700" font-family="Inter, sans-serif">
+                                {% if rating_count > 0 %}{{ "%.1f"|format(rating_score) }}{% else %}—{% endif %}
+                            </text>
+                            <!-- Center: /5 -->
+                            <text x="65" y="76" text-anchor="middle" fill="#64748b"
+                                  font-size="11" font-family="Inter, sans-serif">/5</text>
+                            <!-- Center: count -->
+                            <text x="65" y="90" text-anchor="middle" fill="#64748b"
+                                  font-size="10" font-family="Inter, sans-serif">
+                                {{ rating_count }} rating{% if rating_count != 1 %}s{% endif %}
+                            </text>
+                        </svg>
+                    </div>
+
+                    <!-- Label + breakdown -->
+                    <div style="flex:1;">
+                        {% if rating_count == 0 %}
+                        <p style="font-size:1.4rem; font-weight:700; color:var(--text-dim); margin-bottom:6px;">No Ratings Yet</p>
+                        <p style="font-size:0.84rem; color:var(--text-dim); line-height:1.6;">Ratings appear here once clients review your services. Complete bookings to start building your reputation.</p>
+                        {% elif rating_score >= 4.5 %}
+                        <p style="font-size:1.5rem; font-weight:700; color:#34d399; margin-bottom:6px;">Excellent</p>
+                        {% elif rating_score >= 3.5 %}
+                        <p style="font-size:1.5rem; font-weight:700; color:#60a5fa; margin-bottom:6px;">Very Good</p>
+                        {% elif rating_score >= 2.5 %}
+                        <p style="font-size:1.5rem; font-weight:700; color:#facc15; margin-bottom:6px;">Good</p>
+                        {% elif rating_score >= 1.5 %}
+                        <p style="font-size:1.5rem; font-weight:700; color:#fb923c; margin-bottom:6px;">Fair</p>
+                        {% else %}
+                        <p style="font-size:1.5rem; font-weight:700; color:#ef4444; margin-bottom:6px;">Poor</p>
+                        {% endif %}
+
+                        {% if rating_count > 0 %}
+                        <!-- Star visual breakdown (5 rows) -->
+                        {% for star in [5,4,3,2,1] %}
+                        <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+                            <span style="font-size:0.72rem; color:var(--text-dim); width:10px; text-align:right;">{{ star }}</span>
+                            <div style="flex:1; height:5px; background:rgba(255,255,255,0.07); border-radius:100px; overflow:hidden;">
+                                <div style="height:100%; width:0%; background:var(--accent); border-radius:100px;"></div>
+                            </div>
+                            <span style="font-size:0.72rem; color:var(--text-dim); width:18px;">0</span>
+                        </div>
+                        {% endfor %}
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Quick Booking Stats -->
+                <hr class="divider" style="margin:0 0 20px;">
+                <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:14px;">Booking Overview</p>
+                <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+                    <div style="text-align:center; padding:12px 8px; background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--radius-sm);">
+                        <p style="font-size:1.4rem; font-weight:700; color:var(--text);">{{ stats.total_bookings }}</p>
+                        <p style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Total</p>
+                    </div>
+                    <div style="text-align:center; padding:12px 8px; background:rgba(245,158,11,0.10); border:1px solid rgba(245,158,11,0.20); border-radius:var(--radius-sm);">
+                        <p style="font-size:1.4rem; font-weight:700; color:var(--warning);">{{ stats.pending_bookings }}</p>
+                        <p style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Pending</p>
+                    </div>
+                    <div style="text-align:center; padding:12px 8px; background:rgba(34,197,94,0.10); border:1px solid rgba(34,197,94,0.20); border-radius:var(--radius-sm);">
+                        <p style="font-size:1.4rem; font-weight:700; color:var(--success);">{{ stats.accepted_bookings }}</p>
+                        <p style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Accepted</p>
+                    </div>
+                    <div style="text-align:center; padding:12px 8px; background:rgba(239,68,68,0.10); border:1px solid rgba(239,68,68,0.20); border-radius:var(--radius-sm);">
+                        <p style="font-size:1.4rem; font-weight:700; color:var(--danger);">{{ stats.rejected_bookings }}</p>
+                        <p style="font-size:0.68rem; color:var(--text-muted); margin-top:2px;">Rejected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!--  ROW 2: Gallery  +  Services                  -->
+        <!-- ══════════════════════════════════════════════ -->
+        <div style="display:grid; grid-template-columns: 1.1fr 1fr; gap:20px; margin-bottom:20px;">
+
+            <!-- Gallery (condensed thumbnails) -->
+            <div class="card" style="padding:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em;">Portfolio Gallery
+                        {% if total_photos > 0 %}<span style="color:var(--text-dim); font-weight:400; margin-left:6px;">· {{ total_photos }} photo{% if total_photos != 1 %}s{% endif %}</span>{% endif %}
+                    </p>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <form action="{{ url_for('admin_profile') }}" method="POST" enctype="multipart/form-data" id="portfolioForm">
+                            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+                                + Add
+                                <input type="file" name="portfolio_images" accept="image/*" multiple style="display:none;"
+                                       onchange="document.getElementById('portfolioForm').submit();">
+                            </label>
+                        </form>
+                        {% if total_photos > 0 %}
+                        <button onclick="openLightbox()" class="btn btn-primary btn-sm">View All</button>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if total_photos > 0 %}
+                <!-- Thumbnail strip — shows first 5, last slot shows "+N more" if > 5 -->
+                <div class="thumb-strip">
+                    {% set show_max = 4 %}
+                    {% for image in current_user.portfolio_images %}
+                        {% if loop.index <= show_max %}
+                        <div class="thumb-item" onclick="openLightbox()">
+                            <img src="{{ url_for('static', filename='uploads/portfolios/' + image.image_filename) }}" alt="Portfolio">
+                        </div>
+                        {% elif loop.index == show_max + 1 %}
+                        <div class="thumb-item" onclick="openLightbox()">
+                            <img src="{{ url_for('static', filename='uploads/portfolios/' + image.image_filename) }}" alt="More" style="filter:brightness(0.35);">
+                            <div class="thumb-more">
+                                <span style="font-size:1.2rem;">+{{ total_photos - show_max }}</span>
+                                <span style="font-size:0.65rem; color:rgba(255,255,255,0.7);">more</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-dim); margin-top:12px; text-align:center; cursor:pointer;" onclick="openLightbox()">
+                    Click any photo to view full gallery
+                </p>
+
+                {% else %}
+                <div style="text-align:center; padding:36px 20px; color:var(--text-dim); font-size:0.875rem; border:1px dashed rgba(255,255,255,0.10); border-radius:var(--radius-sm);">
+                    No portfolio images yet. Add some to showcase your work.
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Services -->
+            <div class="card" style="padding:24px; display:flex; flex-direction:column; gap:0;">
+                <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:16px;">My Services</p>
+
+                <div class="scroll-panel" style="max-height:200px; margin-bottom:18px; flex:1;">
+                    {% for offering in current_user.event_offerings %}
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:11px 14px; background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--radius-sm); margin-bottom:8px;">
+                        <div>
+                            <p style="font-weight:600; color:var(--text); font-size:0.9rem; text-transform:capitalize; margin-bottom:1px;">{{ offering.event_type }}</p>
+                            <p style="font-size:0.78rem; color:var(--accent-light); font-weight:500;">${{ "%.2f"|format(offering.price) }}</p>
+                        </div>
+                        <form action="{{ url_for('delete_offering', offering_id=offering.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <p style="text-align:center; color:var(--text-dim); padding:20px 0; font-size:0.875rem;">No services added yet.</p>
+                    {% endfor %}
+                </div>
+
+                <hr class="divider" style="margin:0 0 16px;">
+
+                <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:12px;">Add Service</p>
+                <form action="{{ url_for('add_offering') }}" method="POST" style="display:flex; flex-direction:column; gap:10px;">
+                    <input type="text" name="event_type" placeholder="Event type (e.g. Wedding)" required class="field-input" style="font-size:0.85rem; padding:9px 14px;">
+                    <input type="number" step="0.01" name="price" placeholder="Price (USD)" required class="field-input" style="font-size:0.85rem; padding:9px 14px;">
+                    <textarea name="description" rows="2" placeholder="Description (optional)" class="field-input" style="resize:vertical; font-size:0.85rem; padding:9px 14px;"></textarea>
+                    <button type="submit" class="btn btn-primary" style="border-radius:var(--radius-sm); height:38px; font-size:0.875rem;">Add Service</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════ -->
+        <!--  ROW 3: Analytics                             -->
+        <!-- ══════════════════════════════════════════════ -->
+        <div style="margin-bottom:40px;">
+            <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:14px;">Analytics</p>
+
+            <!-- Stat cards -->
+            <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:20px;">
+                <div class="stat-card">
+                    <span class="stat-number" style="color:var(--text);">{{ stats.total_bookings }}</span>
+                    <span class="stat-label">Total Bookings</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" style="color:var(--warning);">{{ stats.pending_bookings }}</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" style="color:var(--success);">{{ stats.accepted_bookings }}</span>
+                    <span class="stat-label">Accepted</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" style="color:var(--danger);">{{ stats.rejected_bookings }}</span>
+                    <span class="stat-label">Rejected</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" style="color:var(--accent-light);">{{ stats.total_jobs }}</span>
+                    <span class="stat-label">Jobs Posted</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-number" style="color:#a78bfa;">{{ stats.total_applicants }}</span>
+                    <span class="stat-label">Applicants</span>
+                </div>
+            </div>
+
+            <!-- Bar chart: Bookings breakdown -->
+            <div class="card" style="padding:24px;">
+                <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:20px;">Booking Status Breakdown</p>
+
+                <div style="display:flex; align-items:flex-end; gap:0; height:120px; position:relative; margin-bottom:8px; padding-bottom:0;">
+                    <!-- Y-axis label -->
+                    <div style="position:absolute; left:0; top:0; bottom:0; width:1px; background:rgba(255,255,255,0.07);"></div>
+                    <div style="position:absolute; bottom:0; left:0; right:0; height:1px; background:rgba(255,255,255,0.07);"></div>
+
+                    {% set max_val = [stats.total_bookings, 1] | max %}
+                    {% set bars = [
+                        ('Pending', stats.pending_bookings, '#f59e0b'),
+                        ('Accepted', stats.accepted_bookings, '#22c55e'),
+                        ('Rejected', stats.rejected_bookings, '#ef4444'),
+                        ('Jobs', stats.total_jobs, '#60a5fa'),
+                        ('Applicants', stats.total_applicants, '#a78bfa')
+                    ] %}
+
+                    <div style="display:flex; align-items:flex-end; gap:12px; height:100%; width:100%; padding:0 20px;">
+                        {% for label, val, color in bars %}
+                        {% set bar_h = ((val / max_val) * 100) | int if max_val > 0 else 0 %}
+                        <div class="bar-col">
+                            <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">{{ val }}</span>
+                            <div style="width:100%; border-radius:4px 4px 0 0; background:{{ color }}; height:{{ [bar_h, 4]|max }}px; min-height:4px; opacity:0.85; transition:height 1s ease;"></div>
+                            <span class="bar-label">{{ label }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% if stats.total_bookings == 0 and stats.total_jobs == 0 %}
+                <p style="text-align:center; color:var(--text-dim); font-size:0.84rem; margin-top:12px; font-style:italic;">
+                    Data will appear here as you receive bookings and post jobs.
+                </p>
+                {% endif %}
+
+                <!-- Acceptance rate -->
+                {% if stats.total_bookings > 0 %}
+                <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--glass-border); display:flex; gap:24px; align-items:center;">
+                    {% set acceptance_rate = ((stats.accepted_bookings / stats.total_bookings) * 100) | int %}
+                    <div>
+                        <p style="font-size:0.72rem; color:var(--text-dim); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">Acceptance Rate</p>
+                        <div style="width:220px; height:6px; background:rgba(255,255,255,0.07); border-radius:100px; overflow:hidden;">
+                            <div style="width:{{ acceptance_rate }}%; height:100%; background:linear-gradient(to right,#22c55e,#16a34a); border-radius:100px; transition:width 1s ease;"></div>
+                        </div>
+                        <p style="font-size:0.8rem; color:var(--success); font-weight:600; margin-top:4px;">{{ acceptance_rate }}%</p>
+                    </div>
+                    {% if stats.total_jobs > 0 %}
+                    <div>
+                        <p style="font-size:0.72rem; color:var(--text-dim); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.05em;">Avg Applicants / Job</p>
+                        <p style="font-size:1.3rem; font-weight:700; color:var(--accent-light);">
+                            {{ "%.1f"|format(stats.total_applicants / stats.total_jobs) }}
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </div><!-- /page-content -->
+</section>
+
+<!-- ═══════════════════════════════════════════════════════ -->
+<!--  LIGHTBOX                                              -->
+<!-- ═══════════════════════════════════════════════════════ -->
+<div id="lightbox">
+    <button id="lightbox-close" onclick="closeLightbox()">×</button>
+    <div style="max-width:1100px; width:100%; margin:0 auto 28px;">
+        <p style="font-size:0.72rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px;">Full Gallery</p>
+        <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:20px;">{{ current_user.username }}'s Portfolio</h3>
+    </div>
+    <div id="lightbox-grid">
+        {% for image in current_user.portfolio_images %}
+        <div style="position:relative;">
+            <img src="{{ url_for('static', filename='uploads/portfolios/' + image.image_filename) }}" alt="Portfolio">
+            <form action="{{ url_for('delete_portfolio_image', image_id=image.id) }}" method="POST"
+                  style="position:absolute; top:10px; right:10px;">
+                <button type="submit" class="btn btn-danger btn-sm"
+                        style="width:32px; height:32px; padding:0; border-radius:50%; font-size:1rem;"
+                        onclick="return confirm('Delete this photo?');">×</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    function openLightbox() {
+        document.getElementById('lightbox').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+        document.getElementById('lightbox').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    // Close on Escape key
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+</script>
+</body>
+</html>

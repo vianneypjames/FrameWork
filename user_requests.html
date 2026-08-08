@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Requests — FrameWorks</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    {% set active_page = 'requests' %}
+    {% include 'includes/navbar.html' %}
+
+    <div class="page-content" style="max-width: 700px; margin: 0 auto; width: 100%;">
+        <h2 class="page-title" style="margin-top:8px;">My Booking Requests</h2>
+        <p class="page-subtitle">Track your submitted booking requests.</p>
+
+        {% with messages = get_flashed_messages(category_filter=["success"]) %}
+        {% if messages %}{% for message in messages %}
+        <div class="flash flash-success">{{ message }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+
+        {% if requests %}
+        {% for req in requests %}
+        <div class="card" style="padding:22px; margin-bottom:14px; border-left:3px solid {% if req.status == 'accepted' %}var(--success){% elif req.status == 'rejected' %}var(--danger){% else %}var(--warning){% endif %};">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div>
+                    <h3 style="font-size:1rem; font-weight:700; margin-bottom:3px;">{{ req.event_offering.event_type | capitalize }}</h3>
+                    <p class="text-sm text-muted">Provider: <strong style="color:var(--text);">{{ req.admin_receiver.username }}</strong></p>
+                </div>
+                <span class="badge {% if req.status == 'accepted' %}badge-accepted{% elif req.status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}">
+                    {{ req.status | capitalize }}
+                </span>
+            </div>
+
+            <div style="display:flex; gap:20px; font-size:0.84rem; color:var(--text-muted); margin-bottom:16px;">
+                <span>Location: <strong style="color:var(--text);">{{ req.work_location or 'N/A' }}</strong></span>
+                <span>Duration: <strong style="color:var(--text);">{{ req.no_of_days or 'N/A' }} day(s)</strong></span>
+            </div>
+
+            <form action="{{ url_for('delete_request', request_id=req.id) }}" method="POST">
+                <button type="submit" class="btn btn-danger btn-sm"
+                        onclick="return confirm('Delete this request?');">Delete Request</button>
+            </form>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="card" style="padding:48px; text-align:center;">
+            <p style="color:var(--text-dim); font-size:0.95rem;">You haven't sent any booking requests yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+</body>
+</html>

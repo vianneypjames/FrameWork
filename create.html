@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Business</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/sample.css')}}">
+</head>
+<body>
+    <section>
+        <div class="title-box">
+            <h1>FrameWorks</h1>
+        </div>
+        <nav class="navbar">
+            <ul>
+                <li><a href="page.html">Business</a></li>
+                <li><a href="search.html">Search</a></li>
+                <li><a href="request.html">Request</a></li>
+            </ul>
+        </nav>
+
+                <form action="page.html">
+                    <div class="creation-box">
+                        <h2>New Business</h2>
+                        <div class="input-box">
+                            <span class="icon"></span>
+                            <input type="text" required>
+                            <label>Business name</label>
+                        </div>
+                        <div class="input-box">
+                            <span class="icon"></span>
+                            <input type="text" required>
+                            <label>Owner name</label>
+                        </div>
+                        <div class="input-box">
+                            <span class="icon"></span>
+                            <input type="number" required>
+                            <label>Phone</label>
+                        </div>
+                        <div class="input-box">
+                            <span class="icon"></span>
+                            <input type="email" required>
+                            <label>Email</label>
+                        </div>
+                        <div class="input-box">
+                            <span class="icon"></span>
+                            <input type="url">
+                            <label>Website (if any)</label>
+                        </div>
+                        <button type="submit">Create</button>
+                    </div>
+                </form>
+            
+        
+
+    </section>
+
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

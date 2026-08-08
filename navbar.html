@@ -1,0 +1,121 @@
+<!-- Single Unified Navbar -->
+<nav class="navbar">
+    <!-- Left: Brand Logo -->
+    <a href="{% if current_user.role == 'admin' %}{{ url_for('admin_profile') }}{% elif current_user.role == 'freelancer' %}{{ url_for('freelancer_profile') }}{% else %}{{ url_for('user_dashboard') }}{% endif %}" class="nav-brand">
+        FrameWorks
+    </a>
+
+    <!-- Middle: Page Options (Home is represented by profile icon on the right) -->
+    <ul class="nav-menu">
+        {% if current_user.role == 'admin' %}
+            <li><a href="{{ url_for('admin_requests') }}" class="{% if active_page == 'requests' %}active{% endif %}">Requests & Bookings</a></li>
+            <li><a href="{{ url_for('admin_jobs') }}" class="{% if active_page == 'jobs' %}active{% endif %}">Jobs</a></li>
+        {% elif current_user.role == 'freelancer' %}
+            <li><a href="{{ url_for('freelancer_dashboard') }}" class="{% if active_page == 'jobs' %}active{% endif %}">Browse Jobs</a></li>
+            <li><a href="{{ url_for('freelancer_applications') }}" class="{% if active_page == 'applications' %}active{% endif %}">My Applications</a></li>
+        {% else %}
+            <li><a href="{{ url_for('user_search_events') }}" class="{% if active_page == 'search' %}active{% endif %}">Search Events</a></li>
+            <li><a href="{{ url_for('user_requests') }}" class="{% if active_page == 'requests' %}active{% endif %}">My Requests</a></li>
+        {% endif %}
+    </ul>
+
+    <!-- Right: Settings Icon & Home Profile Picture Icon -->
+    <div class="nav-actions">
+        <!-- Settings Gear Icon -->
+        <button class="nav-icon-btn" onclick="openSettingsDrawer()" title="Settings">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        </button>
+
+        <!-- Home Profile Picture Icon -->
+        <a href="{% if current_user.role == 'admin' %}{{ url_for('admin_profile') }}{% elif current_user.role == 'freelancer' %}{{ url_for('freelancer_profile') }}{% else %}{{ url_for('user_dashboard') }}{% endif %}" 
+           class="nav-avatar-btn {% if active_page == 'home' %}active{% endif %}" title="Home / Profile">
+            {% if current_user.profile_pic and current_user.profile_pic != 'default.jpg' %}
+                <img src="{{ url_for('static', filename='uploads/portfolios/' + current_user.profile_pic) }}" alt="Profile">
+            {% else %}
+                <div class="nav-avatar-placeholder">
+                    {{ current_user.username[0].upper() }}
+                </div>
+            {% endif %}
+        </a>
+    </div>
+</nav>
+
+<!-- Settings Drawer Overlay & Panel -->
+<div id="settingsBackdrop" onclick="closeSettingsDrawer()"></div>
+<div id="settingsDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; padding-bottom:16px; border-bottom:1px solid var(--glass-border);">
+        <div>
+            <h3 style="font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:2px;">Account Settings</h3>
+            <p style="font-size:0.78rem; color:var(--text-muted);">Manage your profile details & role</p>
+        </div>
+        <button onclick="closeSettingsDrawer()" style="background:none; border:none; color:var(--text-muted); font-size:1.4rem; cursor:pointer; padding:4px; line-height:1; transition:color 0.2s;" title="Close">✕</button>
+    </div>
+
+    <!-- Form -->
+    <form method="POST" action="{{ url_for('settings') }}" onsubmit="return confirmDrawerRoleChange()" style="display:flex; flex-direction:column; gap:16px;">
+        <div>
+            <label style="display:block; font-size:0.75rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Username</label>
+            <input type="text" name="username" value="{{ current_user.username }}" required class="field-input">
+        </div>
+
+        <div>
+            <label style="display:block; font-size:0.75rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Role</label>
+            <select name="role" id="drawerRoleSelect" class="field-input">
+                <option value="user" {% if current_user.role == 'user' %}selected{% endif %}>User</option>
+                <option value="admin" {% if current_user.role == 'admin' %}selected{% endif %}>Admin (Event Manager)</option>
+                <option value="freelancer" {% if current_user.role == 'freelancer' %}selected{% endif %}>Freelancer</option>
+            </select>
+            <input type="hidden" id="drawerInitialRole" value="{{ current_user.role }}">
+        </div>
+
+        <div>
+            <label style="display:block; font-size:0.75rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">Location</label>
+            <input type="text" name="location" value="{{ current_user.location or '' }}" placeholder="City, Country" class="field-input">
+        </div>
+
+        <div>
+            <label style="display:block; font-size:0.75rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px;">New Password (Optional)</label>
+            <input type="password" name="password" placeholder="Leave blank to keep current" class="field-input">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top:8px; height:42px; border-radius:var(--radius-sm);">Save Changes</button>
+    </form>
+
+    <hr class="divider" style="margin:24px 0;">
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+        <a href="{{ url_for('logout') }}" class="btn btn-ghost" style="text-align:center; width:100%; height:40px; display:flex; align-items:center; justify-content:center; border:1px solid var(--glass-border);">
+            Log Out
+        </a>
+
+        <form method="POST" action="{{ url_for('delete_account') }}" onsubmit="return confirm('Are you sure you want to delete your account? This cannot be undone.');">
+            <button type="submit" class="btn btn-danger" style="width:100%; height:40px; border-radius:var(--radius-sm);">
+                Delete Account
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openSettingsDrawer() {
+        document.getElementById('settingsDrawer').classList.add('active');
+        document.getElementById('settingsBackdrop').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeSettingsDrawer() {
+        document.getElementById('settingsDrawer').classList.remove('active');
+        document.getElementById('settingsBackdrop').classList.remove('active');
+        document.body.style.overflow = '';
+    }
+    function confirmDrawerRoleChange() {
+        var initial = document.getElementById('drawerInitialRole').value;
+        var selected = document.getElementById('drawerRoleSelect').value;
+        if (initial !== selected) {
+            return confirm("Changing your role will delete all your previous data and history. Continue?");
+        }
+        return true;
+    }
+</script>

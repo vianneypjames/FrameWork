@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — FrameWorks</title>
+    <meta name="description" content="Create your FrameWorks account to start managing events or work as a freelancer.">
+    <link rel="stylesheet" href="{{url_for('static', filename='css/style.css')}}">
+</head>
+<body>
+    <section>
+        <div class="reg-box">
+            <form method="POST" action="{{ url_for('register') }}">
+                {{ form.hidden_tag() }}
+
+                <h2>Create account</h2>
+                <p style="text-align:center; color:var(--text-muted); font-size:0.85rem; margin-top:6px; margin-bottom:8px;">Join FrameWorks today</p>
+
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="person-outline"></ion-icon></span>
+                    {{ form.username(class="input", required=True) }}
+                    <label>Full Name</label>
+                </div>
+
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="mail-outline"></ion-icon></span>
+                    {{ form.email(class="input", required=True) }}
+                    <label>Email</label>
+                </div>
+
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
+                    {{ form.password(class="input", required=True) }}
+                    <label>Password</label>
+                </div>
+
+                <div class="input-box">
+                    <span class="icon"><ion-icon name="briefcase-outline"></ion-icon></span>
+                    {{ form.role(class="input") }}
+                    <label style="top: -6px; font-size: 0.72rem; color: var(--accent-light); letter-spacing: 0.04em;">Role</label>
+                </div>
+
+                <button type="submit">Create Account</button>
+
+                <div class="register-link">
+                    <p>Already have an account? <a href="{{url_for('login')}}">Sign in</a></p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>

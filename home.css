@@ -1,0 +1,80 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+section {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+    background-color: black;
+    background-image:
+        linear-gradient(rgba(0, 38, 126, 0.1), rgba(0, 208, 255, 0.1)),
+        url("../images/bg.jpg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+
+}
+
+.login-box {
+    display: flex;
+    flex-direction: column;
+    width: 400px;
+    height: 450px;
+    background: transparent;
+    border: 2px solid white;
+    border-radius: 20px;
+    justify-content: center;
+    gap: 70px;
+    align-items: center;
+    box-shadow: 0 0 50px rgb(0, 187, 255, 0.8);
+    backdrop-filter: blur(15px);
+}
+
+.login-box h1 {
+    color: white;
+    font-family: "Myfont", "Times New Roman";
+    text-shadow: 0 0 25px cyan;
+}
+
+.login-box a {
+    text-decoration: none;
+    color: black;
+}
+
+button {
+    width: 250px;
+    height: 40px;
+    background: rgb(0, 110, 255);
+    border: none;
+    outline: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 1em;
+    color: rgb(255, 255, 255);
+    font-weight: 500;
+    font-family: "Myfont";
+}
+
+button:active {
+    background-color: rgb(180, 180, 180);
+    transform: scale(.95);
+    transition: .2s;
+}
+
+button:hover {
+    background-color: rgb(77, 130, 255);
+
+    transition: .2s;
+}
+
+@font-face {
+    font-family: "Myfont";
+    src: url("../font/LEMONMILK-Light.otf");
+    font-weight: bolder;
+}

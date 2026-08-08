@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications — FrameWorks</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    {% set active_page = 'applications' %}
+    {% include 'includes/navbar.html' %}
+
+    <div class="page-content" style="max-width: 900px; margin: 0 auto; width: 100%;">
+
+        {% with messages = get_flashed_messages(category_filter=["success"]) %}
+        {% if messages %}{% for message in messages %}
+        <div class="flash flash-success">{{ message }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+
+        <h2 class="page-title" style="margin-top:8px;">My Applications</h2>
+        <p class="page-subtitle">Track the status of your job applications.</p>
+
+        <div class="grid-auto">
+            {% if current_user.job_applications %}
+            {% for app in current_user.job_applications %}
+            <div class="card" style="padding:22px; border-left:3px solid {% if app.status == 'accepted' %}var(--success){% elif app.status == 'rejected' %}var(--danger){% else %}var(--warning){% endif %};">
+
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px;">
+                    <h3 style="font-size:1rem; font-weight:700;">{{ app.job_offering.title }}</h3>
+                    <span class="badge {% if app.status == 'accepted' %}badge-accepted{% elif app.status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}">
+                        {{ app.status|default('pending', true)|title }}
+                    </span>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.84rem; background:var(--glass); border:1px solid var(--glass-border); padding:12px 14px; border-radius:var(--radius-sm); margin-bottom:14px;">
+                    <div><span class="text-muted">Manager</span><br><strong>{{ app.job_offering.admin_creator.username }}</strong></div>
+                    <div><span class="text-muted">Event</span><br><strong>{{ app.job_offering.booking.event_offering.event_type | capitalize }}</strong></div>
+                    <div><span class="text-muted">Date</span><br><strong>{{ app.job_offering.date or 'TBD' }}</strong></div>
+                    <div><span class="text-muted">Location</span><br><strong>{{ app.job_offering.location or 'TBD' }}</strong></div>
+                </div>
+
+                <p class="text-sm text-muted">Applied as: <strong style="color:var(--text);">{{ app.applied_profession }}</strong></p>
+
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="card" style="grid-column:1/-1; padding:48px; text-align:center;">
+                <p style="color:var(--text-dim); font-size:0.95rem;">You haven't applied to any jobs yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+</body>
+</html>

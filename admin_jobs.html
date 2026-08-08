@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobs & Applicants — FrameWorks</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    {% set active_page = 'jobs' %}
+    {% include 'includes/navbar.html' %}
+
+    <div class="page-content" style="max-width: 860px; margin: 0 auto; width: 100%;">
+
+        <h2 class="page-title" style="margin-top:8px;">Posted Jobs</h2>
+        <p class="page-subtitle">Review applicants and manage your job postings.</p>
+
+        {% with messages = get_flashed_messages(category_filter=["success"]) %}
+        {% if messages %}{% for message in messages %}
+        <div class="flash flash-success">{{ message }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+
+        {% for job in current_user.job_offerings %}
+        <div class="card" style="padding:28px; margin-bottom:24px;">
+
+            <!-- Job Header -->
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+                <div>
+                    <h3 style="font-size:1.2rem; font-weight:700; color:var(--text); margin-bottom:4px;">{{ job.title }}</h3>
+                    <p class="text-sm text-muted">Event: <span style="color:var(--text);">{{ job.booking.event_offering.event_type }}</span></p>
+                </div>
+                <form action="{{ url_for('delete_job', job_id=job.id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Delete this job posting?');">Delete Job</button>
+                </form>
+            </div>
+
+            <!-- Job Details Grid -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px; background:var(--glass); border:1px solid var(--glass-border); padding:16px; border-radius:var(--radius-sm);">
+                <div><span class="text-muted text-sm">Date</span><br><span style="font-weight:500;">{{ job.date or 'TBD' }}</span></div>
+                <div><span class="text-muted text-sm">Time</span><br><span style="font-weight:500;">{{ job.time or 'TBD' }}</span></div>
+                <div><span class="text-muted text-sm">Location</span><br><span style="font-weight:500;">{{ job.location or 'TBD' }}</span></div>
+                <div><span class="text-muted text-sm">Duration</span><br><span style="font-weight:500;">{{ job.no_of_days or 'TBD' }} day(s)</span></div>
+            </div>
+
+            <!-- Crew Required -->
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:24px;">
+                <span style="background:var(--glass); border:1px solid var(--glass-border); padding:6px 14px; border-radius:100px; font-size:0.82rem; color:var(--text-muted);">
+                    Photographers: <strong style="color:var(--text);">{{ job.photographer_count }}</strong>
+                </span>
+                <span style="background:var(--glass); border:1px solid var(--glass-border); padding:6px 14px; border-radius:100px; font-size:0.82rem; color:var(--text-muted);">
+                    Videographers: <strong style="color:var(--text);">{{ job.video_count }}</strong>
+                </span>
+                <span style="background:var(--glass); border:1px solid var(--glass-border); padding:6px 14px; border-radius:100px; font-size:0.82rem; color:var(--text-muted);">
+                    Lightmen: <strong style="color:var(--text);">{{ job.lightman_count }}</strong>
+                </span>
+            </div>
+
+            <!-- Applicants -->
+            <h4 style="font-size:0.9rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:16px;">
+                Applicants ({{ job.applications|length }})
+            </h4>
+
+            {% if job.applications %}
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;">
+
+                <!-- Photographers -->
+                <div style="background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--radius-md); padding:16px;">
+                    <h5 style="font-size:0.82rem; font-weight:600; color:#60a5fa; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px; text-align:center; border-bottom:1px solid rgba(96,165,250,0.2); padding-bottom:10px;">Photographers</h5>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        {% set has_photographers = false %}
+                        {% for app in job.applications %}
+                        {% if app.applied_profession == 'Photographer' %}
+                        {% set has_photographers = true %}
+                        <div style="padding:12px; border-radius:var(--radius-sm); background:rgba(255,255,255,0.04); border-left:3px solid {% if app.status == 'accepted' %}var(--success){% elif app.status == 'rejected' %}var(--danger){% else %}var(--warning){% endif %};">
+                            <strong style="display:block; margin-bottom:4px; font-size:0.9rem;">{{ app.freelancer_applicant.username }}</strong>
+                            <span class="badge {% if app.status == 'accepted' %}badge-accepted{% elif app.status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}" style="margin-bottom:10px; display:inline-block;">
+                                {{ app.status|default('pending', true)|title }}
+                            </span>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+                                <a href="{{ url_for('public_profile', user_id=app.freelancer_applicant.id) }}" class="btn btn-ghost btn-sm" style="flex:1; text-align:center; border-radius:6px;">Profile</a>
+                                {% if app.status != 'accepted' and app.status != 'rejected' %}
+                                <form action="{{ url_for('update_application', app_id=app.id, status='accepted') }}" method="POST" style="flex:1;">
+                                    <button type="submit" class="btn btn-success btn-sm" style="width:100%; border-radius:6px;">Approve</button>
+                                </form>
+                                <form action="{{ url_for('update_application', app_id=app.id, status='rejected') }}" method="POST" style="flex:1;">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="width:100%; border-radius:6px;">Reject</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                        {% if not has_photographers %}<p class="text-dim text-sm text-center" style="padding:10px 0; font-style:italic;">No applicants</p>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Videographers -->
+                <div style="background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--radius-md); padding:16px;">
+                    <h5 style="font-size:0.82rem; font-weight:600; color:#fb923c; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px; text-align:center; border-bottom:1px solid rgba(251,146,60,0.2); padding-bottom:10px;">Videographers</h5>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        {% set has_videographers = false %}
+                        {% for app in job.applications %}
+                        {% if app.applied_profession == 'Videographer' %}
+                        {% set has_videographers = true %}
+                        <div style="padding:12px; border-radius:var(--radius-sm); background:rgba(255,255,255,0.04); border-left:3px solid {% if app.status == 'accepted' %}var(--success){% elif app.status == 'rejected' %}var(--danger){% else %}var(--warning){% endif %};">
+                            <strong style="display:block; margin-bottom:4px; font-size:0.9rem;">{{ app.freelancer_applicant.username }}</strong>
+                            <span class="badge {% if app.status == 'accepted' %}badge-accepted{% elif app.status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}" style="margin-bottom:10px; display:inline-block;">
+                                {{ app.status|default('pending', true)|title }}
+                            </span>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+                                <a href="{{ url_for('public_profile', user_id=app.freelancer_applicant.id) }}" class="btn btn-ghost btn-sm" style="flex:1; text-align:center; border-radius:6px;">Profile</a>
+                                {% if app.status != 'accepted' and app.status != 'rejected' %}
+                                <form action="{{ url_for('update_application', app_id=app.id, status='accepted') }}" method="POST" style="flex:1;">
+                                    <button type="submit" class="btn btn-success btn-sm" style="width:100%; border-radius:6px;">Approve</button>
+                                </form>
+                                <form action="{{ url_for('update_application', app_id=app.id, status='rejected') }}" method="POST" style="flex:1;">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="width:100%; border-radius:6px;">Reject</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                        {% if not has_videographers %}<p class="text-dim text-sm text-center" style="padding:10px 0; font-style:italic;">No applicants</p>{% endif %}
+                    </div>
+                </div>
+
+                <!-- Lightmen -->
+                <div style="background:var(--glass); border:1px solid var(--glass-border); border-radius:var(--radius-md); padding:16px;">
+                    <h5 style="font-size:0.82rem; font-weight:600; color:#facc15; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:14px; text-align:center; border-bottom:1px solid rgba(250,204,21,0.2); padding-bottom:10px;">Lighting Crew</h5>
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        {% set has_lightmen = false %}
+                        {% for app in job.applications %}
+                        {% if app.applied_profession == 'Lightman' %}
+                        {% set has_lightmen = true %}
+                        <div style="padding:12px; border-radius:var(--radius-sm); background:rgba(255,255,255,0.04); border-left:3px solid {% if app.status == 'accepted' %}var(--success){% elif app.status == 'rejected' %}var(--danger){% else %}var(--warning){% endif %};">
+                            <strong style="display:block; margin-bottom:4px; font-size:0.9rem;">{{ app.freelancer_applicant.username }}</strong>
+                            <span class="badge {% if app.status == 'accepted' %}badge-accepted{% elif app.status == 'rejected' %}badge-rejected{% else %}badge-pending{% endif %}" style="margin-bottom:10px; display:inline-block;">
+                                {{ app.status|default('pending', true)|title }}
+                            </span>
+                            <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:6px;">
+                                <a href="{{ url_for('public_profile', user_id=app.freelancer_applicant.id) }}" class="btn btn-ghost btn-sm" style="flex:1; text-align:center; border-radius:6px;">Profile</a>
+                                {% if app.status != 'accepted' and app.status != 'rejected' %}
+                                <form action="{{ url_for('update_application', app_id=app.id, status='accepted') }}" method="POST" style="flex:1;">
+                                    <button type="submit" class="btn btn-success btn-sm" style="width:100%; border-radius:6px;">Approve</button>
+                                </form>
+                                <form action="{{ url_for('update_application', app_id=app.id, status='rejected') }}" method="POST" style="flex:1;">
+                                    <button type="submit" class="btn btn-danger btn-sm" style="width:100%; border-radius:6px;">Reject</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                        {% if not has_lightmen %}<p class="text-dim text-sm text-center" style="padding:10px 0; font-style:italic;">No applicants</p>{% endif %}
+                    </div>
+                </div>
+
+            </div>
+            {% else %}
+            <p style="text-align:center; color:var(--text-dim); padding:20px 0; font-size:0.9rem; font-style:italic;">No applicants yet.</p>
+            {% endif %}
+
+        </div>
+        {% else %}
+        <div class="card" style="padding:48px; text-align:center;">
+            <p style="color:var(--text-dim); font-size:1rem;">You have no active job postings.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+</section>
+</body>
+</html>

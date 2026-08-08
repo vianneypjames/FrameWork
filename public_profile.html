@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ user_profile.username }} — FrameWorks</title>
+    <meta name="description" content="View {{ user_profile.username }}'s profile on FrameWorks.">
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    {% set active_page = '' %}
+    {% include 'includes/navbar.html' %}
+
+    <div class="page-content" style="max-width: 800px; margin: 0 auto; width: 100%;">
+
+        <!-- Profile Header Card -->
+        <div class="card" style="padding:32px; margin-bottom:24px; text-align:center;">
+            {% if user_profile.profile_pic != 'default.jpg' %}
+            <img src="{{ url_for('static', filename='uploads/portfolios/' + user_profile.profile_pic) }}"
+                 alt="Profile Picture" class="avatar" style="width:120px; height:120px; margin-bottom:16px;">
+            {% else %}
+            <div class="avatar-placeholder" style="width:120px; height:120px; font-size:2rem; margin:0 auto 16px;">
+                {{ user_profile.username[0].upper() }}
+            </div>
+            {% endif %}
+
+            <h2 style="font-size:1.8rem; font-weight:700; margin-bottom:6px;">{{ user_profile.username }}</h2>
+            <p style="color:var(--accent-light); font-weight:500; font-size:0.9rem; text-transform:capitalize; margin-bottom:4px;">
+                {{ user_profile.role }}{% if user_profile.location %} · {{ user_profile.location }}{% endif %}
+            </p>
+
+            <div style="background:var(--glass); border:1px solid var(--glass-border); padding:18px 24px; border-radius:var(--radius-sm); margin-top:20px; text-align:left;">
+                <h4 style="font-size:0.78rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:10px;">About</h4>
+                <p style="line-height:1.7; font-style:italic; color:var(--text-muted); font-size:0.9rem;">
+                    {{ user_profile.experience or "No bio provided." }}
+                </p>
+            </div>
+        </div>
+
+        <!-- Portfolio Gallery -->
+        {% if user_profile.role == 'freelancer' or user_profile.role == 'admin' %}
+        <div class="card" style="padding:28px; margin-bottom:24px;">
+            <h3 style="font-size:0.85rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:20px;">Portfolio</h3>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:12px;">
+                {% for image in user_profile.portfolio_images %}
+                <a href="{{ url_for('static', filename='uploads/portfolios/' + image.image_filename) }}" target="_blank"
+                   style="display:block; position:relative; padding-top:100%; overflow:hidden; border-radius:var(--radius-sm); background:#0d1f3c;">
+                    <img src="{{ url_for('static', filename='uploads/portfolios/' + image.image_filename) }}"
+                         alt="Portfolio" style="position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; transition:transform 0.3s ease;">
+                </a>
+                {% else %}
+                <p style="grid-column:1/-1; color:var(--text-dim); font-style:italic; font-size:0.875rem; text-align:center; padding:32px 0;">
+                    No portfolio images uploaded.
+                </p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Book Service (for users viewing an admin) -->
+        {% if user_profile.role == 'admin' and current_user.role == 'user' %}
+        <div class="card" style="padding:28px;">
+            <h3 style="font-size:0.85rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:20px;">Available Services</h3>
+
+            {% for offering in user_profile.event_offerings %}
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; padding:18px 0; border-bottom:1px solid var(--glass-border);">
+                <div style="flex:1; margin-right:20px;">
+                    <p style="font-weight:600; text-transform:capitalize; color:var(--text); margin-bottom:3px;">{{ offering.event_type }}</p>
+                    <p style="font-size:1.1rem; font-weight:700; color:var(--accent-light);">${{ "%.2f"|format(offering.price) }}</p>
+                    {% if offering.description %}
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">{{ offering.description }}</p>
+                    {% endif %}
+                </div>
+                <form action="{{ url_for('book_service', offering_id=offering.id) }}" method="POST"
+                      style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+                    <input type="text" name="work_location" placeholder="Location" required
+                           class="field-input" style="width:110px; padding:8px 12px; font-size:0.82rem;">
+                    <input type="number" name="no_of_days" placeholder="Days" required min="1"
+                           class="field-input" style="width:70px; padding:8px 12px; font-size:0.82rem;">
+                    <button type="submit" class="btn btn-primary btn-sm"
+                            onclick="alert('Booking placed successfully!');">Book</button>
+                </form>
+            </div>
+            {% else %}
+            <p style="color:var(--text-dim); font-style:italic; font-size:0.875rem; text-align:center; padding:24px 0;">
+                This event manager has no active service offerings.
+            </p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<style>
+    .card a img:hover { transform: scale(1.06); }
+</style>
+</body>
+</html>

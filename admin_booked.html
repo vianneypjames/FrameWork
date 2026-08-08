@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booked Appointments — FrameWorks</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    <div class="title-box"><h1>FrameWorks</h1></div>
+    <nav class="navbar">
+        <ul>
+            <li><a href="{{ url_for('admin_profile') }}">Home</a></li>
+            <li><a href="{{ url_for('admin_dashboard') }}">Services</a></li>
+            <li><a href="{{ url_for('admin_requests') }}">Requests</a></li>
+            <li><a href="{{ url_for('admin_booked') }}" class="active">Booked</a></li>
+            <li><a href="{{ url_for('admin_jobs') }}">Jobs</a></li>
+            <li><a href="{{ url_for('settings') }}">Settings</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-content" style="max-width: 800px; margin: 0 auto; width: 100%;">
+        <h2 class="page-title" style="margin-top:8px;">Booked Appointments</h2>
+        <p class="page-subtitle">Confirmed bookings — post jobs to hire freelancers.</p>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(360px, 1fr)); gap:20px;">
+            {% for booking in bookings %}
+            <div class="card" style="padding:26px; border-top:2px solid var(--success);">
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <h3 style="font-size:1.1rem; font-weight:700;">{{ booking.event_offering.event_type | capitalize }}</h3>
+                    <span class="badge badge-accepted">Confirmed</span>
+                </div>
+
+                <div style="font-size:0.875rem; color:var(--text-muted); line-height:1.8; margin-bottom:20px;">
+                    <p>Client: <strong style="color:var(--text);">{{ booking.user_client.username }}</strong></p>
+                    <p>Location: <strong style="color:var(--text);">{{ booking.work_location or 'N/A' }}</strong></p>
+                    <p>Duration: <strong style="color:var(--text);">{{ booking.no_of_days or 'N/A' }} day(s)</strong></p>
+                </div>
+
+                <button onclick="document.getElementById('job-form-{{ booking.id }}').style.display='block'; this.style.display='none';"
+                        class="btn btn-primary" style="width:100%; border-radius:var(--radius-sm);">
+                    Post Job for This Event
+                </button>
+
+                <form id="job-form-{{ booking.id }}" action="{{ url_for('post_job', booking_id=booking.id) }}"
+                      method="POST" style="display:none; margin-top:20px;">
+
+                    <h4 style="font-size:0.85rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:16px;">Job Details</h4>
+
+                    <div style="display:flex; flex-direction:column; gap:12px;">
+                        <input type="text" name="title" placeholder="Job title (e.g. Wedding Crew Needed)" required class="field-input">
+                        <textarea name="description" placeholder="Additional details" rows="2" class="field-input" style="resize:vertical;"></textarea>
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <input type="text" name="date" placeholder="Date" required class="field-input">
+                            <input type="text" name="time" placeholder="Time" required class="field-input">
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <input type="text" name="location" placeholder="Location" value="{{ booking.work_location or '' }}" required class="field-input">
+                            <input type="number" name="no_of_days" placeholder="Days" value="{{ booking.no_of_days or '' }}" required class="field-input">
+                        </div>
+
+                        <h4 style="font-size:0.85rem; font-weight:600; color:var(--accent-light); text-transform:uppercase; letter-spacing:0.04em; margin-top:4px;">Crew Requirements</h4>
+                        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px;">Photographers</label>
+                                <input type="number" name="photographer_count" placeholder="0" min="0" value="0" class="field-input">
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px;">Videographers</label>
+                                <input type="number" name="video_count" placeholder="0" min="0" value="0" class="field-input">
+                            </div>
+                            <div>
+                                <label style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:6px;">Lightmen</label>
+                                <input type="number" name="lightman_count" placeholder="0" min="0" value="0" class="field-input">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success" style="width:100%; border-radius:var(--radius-sm); height:44px; margin-top:4px;">
+                            Publish Job to Freelancers
+                        </button>
+                    </div>
+                </form>
+            </div>
+            {% else %}
+            <div class="card" style="grid-column:1/-1; padding:48px; text-align:center;">
+                <p style="color:var(--text-dim); font-size:0.95rem;">No booked appointments yet. Accept some requests first.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+</body>
+</html>

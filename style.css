@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* ─── Design Tokens ─────────────────────────────────────────── */
+:root {
+    --bg-base:       #04080f;
+    --bg-grad-1:     #060d1a;
+    --bg-grad-2:     #091830;
+    --bg-grad-3:     #112244;
+    --accent:        #3b82f6;
+    --accent-light:  #60a5fa;
+    --accent-glow:   rgba(59, 130, 246, 0.35);
+    --glass:         rgba(255, 255, 255, 0.10);
+    --glass-border:  rgba(255, 255, 255, 0.14);
+    --glass-hover:   rgba(255, 255, 255, 0.15);
+    --text:          #e2e8f0;
+    --text-muted:    #94a3b8;
+    --success:       #22c55e;
+    --danger:        #ef4444;
+    --radius-lg:     20px;
+    --radius-md:     12px;
+    --radius-sm:     8px;
+}
+
+/* ─── Reset ─────────────────────────────────────────────────── */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* ─── Animated Gradient Background ──────────────────────────── */
+@keyframes gradientShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+@keyframes orb-float-1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(60px, -40px) scale(1.1); }
+    66%       { transform: translate(-40px, 60px) scale(0.95); }
+}
+
+@keyframes orb-float-2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33%       { transform: translate(-80px, 50px) scale(1.05); }
+    66%       { transform: translate(50px, -60px) scale(1.12); }
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-base);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+section {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    min-height: 100vh;
+    background: linear-gradient(
+        to bottom,
+        #04080f 0%,
+        #060c18 20%,
+        #091830 50%,
+        #0f2347 75%,
+        #1a3a6e 100%
+    );
+    background-attachment: fixed;
+    overflow: hidden;
+}
+
+/* Ambient orbs */
+section::before,
+section::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+section::before {
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.18) 0%, transparent 70%);
+    top: -120px;
+    right: -80px;
+    animation: orb-float-1 20s ease-in-out infinite;
+}
+
+section::after {
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, transparent 70%);
+    bottom: -100px;
+    left: -60px;
+    animation: orb-float-2 24s ease-in-out infinite;
+}
+
+/* ─── Auth Card ──────────────────────────────────────────────── */
+.login-box,
+.reg-box {
+    position: relative;
+    z-index: 1;
+    width: 420px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    box-shadow:
+        0 4px 6px rgba(0,0,0,0.3),
+        0 20px 60px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.08);
+    padding: 48px 40px;
+}
+
+.reg-box {
+    width: 420px;
+}
+
+/* ─── Card Title ─────────────────────────────────────────────── */
+h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+}
+
+/* ─── Form Layout ────────────────────────────────────────────── */
+form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* ─── Input Box ──────────────────────────────────────────────── */
+.input-box {
+    position: relative;
+    width: 100%;
+    margin: 22px 0;
+    border-bottom: 1.5px solid var(--glass-border);
+    transition: border-color 0.25s ease;
+}
+
+.input-box:focus-within {
+    border-color: var(--accent);
+}
+
+.input-box label {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    transform: translateY(-50%);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: all 0.2s ease;
+}
+
+.input-box input:focus ~ label,
+.input-box input:valid ~ label {
+    top: -6px;
+    font-size: 0.72rem;
+    color: var(--accent-light);
+    letter-spacing: 0.04em;
+}
+
+.input-box input,
+.input-box select {
+    width: 100%;
+    height: 48px;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 0.9375rem;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    padding: 0 38px 0 5px;
+}
+
+.input-box select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.input-box select option {
+    background: #0d1f3c;
+    color: var(--text);
+}
+
+.input-box .icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+}
+
+/* ─── Forgot Link ────────────────────────────────────────────── */
+.remember-forget a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.8125rem;
+    transition: color 0.2s;
+}
+
+.remember-forget a:hover {
+    color: var(--accent-light);
+}
+
+/* ─── Primary Button ─────────────────────────────────────────── */
+button[type="submit"],
+button:not([class]) {
+    width: 100%;
+    height: 44px;
+    background: linear-gradient(135deg, var(--accent), #2563eb);
+    border: none;
+    outline: none;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: 0.01em;
+    margin-top: 28px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+}
+
+button[type="submit"]:hover,
+button:not([class]):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(59, 130, 246, 0.55);
+}
+
+button[type="submit"]:active,
+button:not([class]):active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: 0 2px 10px rgba(59, 130, 246, 0.3);
+    transition-duration: 0.1s;
+}
+
+/* ─── Register / Login Link ──────────────────────────────────── */
+.register-link {
+    font-size: 0.8375rem;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 24px;
+}
+
+.register-link p a {
+    color: var(--accent-light);
+    text-decoration: none;
+    font-weight: 600;
+    margin-left: 4px;
+    transition: color 0.2s;
+}
+
+.register-link p a:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+}
+
+/* ─── Settings Container Override ────────────────────────────── */
+.settings-container {
+    z-index: 1;
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding: 40px 20px;
+}

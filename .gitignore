@@ -1,0 +1,25 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# SQLite database & local instance files
+instance/
+*.db
+*.sqlite3
+
+# Uploaded files
+static/uploads/portfolios/*
+!static/uploads/portfolios/.gitkeep
+
+# IDE & OS Metadata
+.vscode/
+.idea/
+.DS_Store
+desktop.ini
+Thumbs.db

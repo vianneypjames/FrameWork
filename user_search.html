@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Events — FrameWorks</title>
+    <link rel="stylesheet" href="{{url_for('static',filename='css/page.css')}}">
+</head>
+<body>
+<section style="overflow-y: auto; justify-content: flex-start;">
+
+    {% set active_page = 'search' %}
+    {% include 'includes/navbar.html' %}
+
+    <div class="page-content" style="max-width: 960px; margin: 0 auto; width: 100%;">
+
+        <h2 class="page-title" style="margin-top:8px;">Search Event Services</h2>
+        <p class="page-subtitle">Find and book the perfect event manager for your occasion.</p>
+
+        {% with messages = get_flashed_messages(category_filter=["success"]) %}
+        {% if messages %}{% for message in messages %}
+        <div class="flash flash-success">{{ message }}</div>
+        {% endfor %}{% endif %}{% endwith %}
+
+        <!-- Search Bar -->
+        <form action="{{ url_for('user_search_events') }}" method="GET" style="display:flex; gap:10px; margin-bottom:32px; max-width:600px;">
+            <input type="text" name="search" class="field-input" placeholder="Search by event type (e.g. Wedding, Birthday)..."
+                   value="{{ query }}" style="flex:1; border-radius:100px; padding-left:20px;">
+            <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Search</button>
+        </form>
+
+        <!-- Results -->
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:20px;">
+            {% if offerings %}
+            {% for offering in offerings %}
+            <div class="card" style="padding:24px; text-align:center;">
+                <h3 style="font-size:1.05rem; font-weight:700; margin-bottom:4px; text-transform:capitalize;">{{ offering.event_type }}</h3>
+                <p class="text-sm text-muted" style="margin-bottom:12px;">{{ offering.admin_user.username }}</p>
+                <p style="font-size:1.6rem; font-weight:700; color:var(--accent-light); margin-bottom:8px;">${{ "%.2f"|format(offering.price) }}</p>
+
+                {% if offering.description %}
+                <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:16px; line-height:1.5;">{{ offering.description }}</p>
+                {% endif %}
+
+                <form action="{{ url_for('book_service', offering_id=offering.id) }}" method="POST"
+                      style="display:flex; flex-direction:column; gap:10px;">
+                    <input type="text" name="work_location" placeholder="Work location" required
+                           class="field-input" style="text-align:center;">
+                    <input type="number" name="no_of_days" placeholder="Number of days" required min="1"
+                           class="field-input" style="text-align:center;">
+                    <button type="submit" class="btn btn-primary" style="border-radius:var(--radius-sm);"
+                            onclick="alert('Booking placed successfully!');">Book Appointment</button>
+                </form>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="card" style="grid-column:1/-1; padding:48px; text-align:center;">
+                <p style="color:var(--text-dim); font-size:0.95rem;">No event services found. Try a different search term.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+</body>
+</html>
